@@ -620,6 +620,9 @@ struct queue_properties {
 	struct amdgpu_bo *wptr_bo;
 	struct amdgpu_bo *rptr_bo;
 	struct amdgpu_bo *ring_bo;
+	uint64_t dispatch_record_buffer_addr;
+	uint32_t dispatch_record_buffer_size;
+	struct amdgpu_bo *dispatch_record_bo;
 	struct amdgpu_bo *eop_buf_bo;
 	struct amdgpu_bo *cwsr_bo;
 };

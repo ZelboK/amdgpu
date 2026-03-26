@@ -210,11 +210,11 @@ struct v9_mqd {
 			uint32_t compute_restore_tg_chunk_size; // offset: 42  (0x2A)
 		};
 	};
-	uint32_t reserved_43;
-	uint32_t reserved_44;
-	uint32_t reserved_45;
+	uint32_t dispatch_record_buffer_addr_lo;
+	uint32_t dispatch_record_buffer_addr_hi;
+	uint32_t dispatch_record_buffer_size;
 	uint32_t reserved_46;
-	uint32_t reserved_47;
+	uint32_t dispatch_record_buffer_wptr;
 	uint32_t reserved_48;
 	uint32_t reserved_49;
 	uint32_t reserved_50;

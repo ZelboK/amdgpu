@@ -346,6 +346,7 @@ int kfd_queue_release_buffers(struct kfd_process_device *pdd, struct queue_prope
 	kfd_queue_buffer_put(&properties->wptr_bo);
 	kfd_queue_buffer_put(&properties->rptr_bo);
 	kfd_queue_buffer_put(&properties->ring_bo);
+	kfd_queue_buffer_put(&properties->dispatch_record_bo);
 	kfd_queue_buffer_put(&properties->eop_buf_bo);
 	kfd_queue_buffer_put(&properties->cwsr_bo);
 
@@ -385,6 +386,7 @@ int kfd_queue_unref_bo_vas(struct kfd_process_device *pdd,
 	kfd_queue_unref_bo_va(vm, &properties->wptr_bo);
 	kfd_queue_unref_bo_va(vm, &properties->rptr_bo);
 	kfd_queue_unref_bo_va(vm, &properties->ring_bo);
+	kfd_queue_unref_bo_va(vm, &properties->dispatch_record_bo);
 	kfd_queue_unref_bo_va(vm, &properties->eop_buf_bo);
 	kfd_queue_unref_bo_va(vm, &properties->cwsr_bo);
 

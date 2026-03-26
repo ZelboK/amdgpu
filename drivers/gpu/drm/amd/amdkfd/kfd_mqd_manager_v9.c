@@ -376,6 +376,21 @@ static void update_mqd(struct mqd_manager *mm, void *mqd,
 				~COMPUTE_RESOURCE_LIMITS__FORCE_SIMD_DIST_MASK;
 	}
 
+	if (q->dispatch_record_buffer_addr) {
+		m->dispatch_record_buffer_addr_lo =
+			lower_32_bits(q->dispatch_record_buffer_addr);
+		m->dispatch_record_buffer_addr_hi =
+			upper_32_bits(q->dispatch_record_buffer_addr);
+		m->dispatch_record_buffer_size =
+			q->dispatch_record_buffer_size;
+		m->dispatch_record_buffer_wptr = 0;
+	} else {
+		m->dispatch_record_buffer_addr_lo = 0;
+		m->dispatch_record_buffer_addr_hi = 0;
+		m->dispatch_record_buffer_size = 0;
+		m->dispatch_record_buffer_wptr = 0;
+	}
+
 	q->is_active = QUEUE_IS_ACTIVE(*q);
 }
 

@@ -482,6 +482,10 @@ static int kfd_ioctl_update_queue(struct file *filp, struct kfd_process *p,
 	/* bit 8-15 are repurposed to be PM4 target XCC */
 	properties.pm4_target_xcc = (args->queue_percentage >> 8) & 0xFF;
 	properties.priority = args->queue_priority;
+	properties.dispatch_record_buffer_addr =
+		args->dispatch_record_buffer_addr;
+	properties.dispatch_record_buffer_size =
+		args->dispatch_record_buffer_size;
 
 	pr_debug("Updating queue id %d for process pid %d\n",
 			args->queue_id, p->lead_thread->pid);

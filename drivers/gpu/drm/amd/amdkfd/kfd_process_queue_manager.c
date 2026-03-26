@@ -24,6 +24,7 @@
 
 #include <linux/slab.h>
 #include <linux/list.h>
+#include <linux/log2.h>
 #include "kfd_device_queue_manager.h"
 #include "kfd_priv.h"
 #include "kfd_kernel_queue.h"
@@ -620,11 +621,63 @@ int pqm_update_queue_properties(struct process_queue_manager *pqm,
 		pqn->q->properties.ring_bo = p->ring_bo;
 	}
 
+	{
+		struct kfd_process_device *pdd;
+		struct amdgpu_vm *vm;
+		struct queue *q = pqn->q;
+		int err;
+
+		pdd = kfd_get_process_device_data(q->device, q->process);
+		if (!pdd)
+			return -ENODEV;
+
+		vm = drm_priv_to_vm(pdd->drm_priv);
+		err = amdgpu_bo_reserve(vm->root.bo, false);
+		if (err)
+			return err;
+
+		if (p->dispatch_record_buffer_addr) {
+			uint64_t buf_byte_size;
+
+			if (!p->dispatch_record_buffer_size ||
+			    !is_power_of_2(p->dispatch_record_buffer_size)) {
+				amdgpu_bo_unreserve(vm->root.bo);
+				return -EINVAL;
+			}
+
+			buf_byte_size = (uint64_t)p->dispatch_record_buffer_size * 40;
+			if (kfd_queue_buffer_get(vm,
+			    (void *)p->dispatch_record_buffer_addr,
+			    &p->dispatch_record_bo, buf_byte_size)) {
+				pr_debug("profiling buf 0x%llx size 0x%llx not mapped on GPU\n",
+					 p->dispatch_record_buffer_addr,
+					 buf_byte_size);
+				amdgpu_bo_unreserve(vm->root.bo);
+				return -EFAULT;
+			}
+
+			kfd_queue_unref_bo_va(vm,
+					      &q->properties.dispatch_record_bo);
+			kfd_queue_buffer_put(&q->properties.dispatch_record_bo);
+			q->properties.dispatch_record_bo = p->dispatch_record_bo;
+		} else if (q->properties.dispatch_record_bo) {
+			kfd_queue_unref_bo_va(vm,
+					      &q->properties.dispatch_record_bo);
+			kfd_queue_buffer_put(&q->properties.dispatch_record_bo);
+		}
+
+		amdgpu_bo_unreserve(vm->root.bo);
+	}
+
 	pqn->q->properties.queue_address = p->queue_address;
 	pqn->q->properties.queue_size = p->queue_size;
 	pqn->q->properties.queue_percent = p->queue_percent;
 	pqn->q->properties.priority = p->priority;
 	pqn->q->properties.pm4_target_xcc = p->pm4_target_xcc;
+	pqn->q->properties.dispatch_record_buffer_addr =
+		p->dispatch_record_buffer_addr;
+	pqn->q->properties.dispatch_record_buffer_size =
+		p->dispatch_record_buffer_size;
 
 	retval = pqn->q->device->dqm->ops.update_queue(pqn->q->device->dqm,
 							pqn->q, NULL);
