@@ -645,7 +645,7 @@ int pqm_update_queue_properties(struct process_queue_manager *pqm,
 				return -EINVAL;
 			}
 
-			buf_byte_size = (uint64_t)p->dispatch_record_buffer_size * 40;
+			buf_byte_size = (uint64_t)p->dispatch_record_buffer_size * 16;
 			if (kfd_queue_buffer_get(vm,
 			    (void *)p->dispatch_record_buffer_addr,
 			    &p->dispatch_record_bo, buf_byte_size)) {
